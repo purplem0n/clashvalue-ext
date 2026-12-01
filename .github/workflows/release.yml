@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - package.json
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Resolve release version and tag
+        id: version
+        run: |
+          PKG_VERSION=$(bun -e "console.log(require('./package.json').version)")
+          SHOULD_RELEASE="true"
+
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${{ github.ref_name }}"
+            TAG_VERSION="${TAG#v}"
+            if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+              echo "::error::Tag version ($TAG_VERSION) does not match package.json version ($PKG_VERSION)"
+              exit 1
+            fi
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            TAG="v${PKG_VERSION}"
+            if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+              echo "Tag ${TAG} already exists; skipping release."
+              SHOULD_RELEASE="false"
+            fi
+          else
+            TAG="v${PKG_VERSION}"
+          fi
+
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "should_release=${SHOULD_RELEASE}" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        if: steps.version.outputs.should_release == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        if: steps.version.outputs.should_release == 'true'
+        run: bun run compile
+
+      - name: Package all browsers
+        if: steps.version.outputs.should_release == 'true'
+        run: bun run zip:all
+
+      - name: List release artifacts
+        if: steps.version.outputs.should_release == 'true'
+        run: ls -lh .output/*.zip
+
+      - name: Create GitHub Release
+        if: steps.version.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" .output/*.zip --clobber
+          else
+            gh release create "$TAG" .output/*.zip \
+              --target "${{ github.sha }}" \
+              --title "$TAG" \
+              --generate-notes
+          fi

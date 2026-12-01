@@ -25,3 +25,9 @@ Update `"version"` in `package.json` (which WXT uses for the extension manifest)
 - **Patch** (`x.y.Z`): small bug fixes, tweaks, or minor internal updates.
 - **Minor** (`x.Y.0`): new features, notable enhancements, or meaningful behavior changes.
 - **Major** (`X.0.0`): breaking changes, major rewrites, or large milestone releases.
+
+## GitHub Actions
+
+- Workflows live under `.github/workflows/`. Read the current YAML before editing; do not assume `on: push` chains workflows.
+- **`GITHUB_TOKEN` pushes/tags do not trigger other workflows**: pushing commits or tags with the default `GITHUB_TOKEN` updates refs but will not fire downstream `push` / `tag` events.
+- **Chaining workflows**: prefer explicit `workflow_dispatch` (e.g. `gh workflow run <workflow> --ref <branch>` with `actions: write`), and never remove a dispatch step assuming a push will trigger it. Only use PAT/GitHub App tokens, `workflow_run`, or reusable workflows when specifically needed.
