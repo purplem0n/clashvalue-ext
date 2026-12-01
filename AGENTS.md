@@ -17,3 +17,11 @@ Use the user’s real Chrome (sessions, logins) — not WebFetch or headless aut
 
 - WXT browser extension; match existing layout and conventions.
 - Small, focused diffs; verify with `bun run compile` when you touch TypeScript.
+
+## Versioning
+
+Update `"version"` in `package.json` (which WXT uses for the extension manifest) when making changes, using semver based on the size and significance of the change:
+
+- **Patch** (`x.y.Z`): small bug fixes, tweaks, or minor internal updates.
+- **Minor** (`x.Y.0`): new features, notable enhancements, or meaningful behavior changes.
+- **Major** (`X.0.0`): breaking changes, major rewrites, or large milestone releases.
