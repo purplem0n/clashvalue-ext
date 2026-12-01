@@ -57,7 +57,7 @@ export function initClashValue() {
   const EXCHANGE_RATES_URL = "https://api.frankfurter.dev/v1/latest";
   const STORE_AMOUNT_ATTR = "data-clashvalue-store-amount";
   const STORE_CURRENCY_ATTR = "data-clashvalue-store-currency";
-  const BUY_HTML_ATTR = "data-clashvalue-buy-html";
+  const CONVERTED_LABEL_ATTR = "data-clashvalue-converted-label";
   const PRICE_LOCK_RESET_KEY = "clashvalue-price-lock-reset-v2";
   const RATES_CACHE_MS = 12 * 60 * 60 * 1000;
 
@@ -65,8 +65,6 @@ export function initClashValue() {
   const NOT_IN_TRADER_KEYS = new Set(["Book of Everything"]);
   const MANUAL_TRADER_NOTE =
     "Book of Everything is not sold in the in-game Trader; its value is set manually at 925 gems (same as Book of Building, Spells, and Fighting).";
-  const CURRENCY_CONVERSION_BUY_NOTE =
-    "Turn off conversion (↔ next to ClashValue, or set Show as to store currency) before clicking or buying an offer. The store page's state management can break while conversion is on.";
   const MODAL_ROOTS = `:is(#${MODAL_ROOT_ID}, #${SETTINGS_MODAL_ROOT_ID})`;
   const MODAL_IDS = [MODAL_ROOT_ID, SETTINGS_MODAL_ROOT_ID];
   const RESOURCE_ITEM_KEYS = new Set([
@@ -429,7 +427,7 @@ export function initClashValue() {
         loadCurrencySymbolsMeta(),
         fetchJson(CURRENCY_LIST_URL)
           .then((d) => mergeCurrencyNames(d))
-          .catch(() => {})
+          .catch(() => { })
       ]).catch((err) => {
         console.warn("[ClashValue] currency metadata failed to load", err);
       });
@@ -628,10 +626,7 @@ export function initClashValue() {
     if (lockedAmt != null) {
       const amount = parseFloat(lockedAmt);
       if (Number.isFinite(amount)) {
-        const btn = containerBuyButton(container);
-        const domIsConverted = btn?.hasAttribute(BUY_HTML_ATTR);
         if (
-          !domIsConverted &&
           priceParsed?.amount != null &&
           Math.abs(priceParsed.amount - amount) > 0.009
         ) {
@@ -658,27 +653,34 @@ export function initClashValue() {
     );
   }
 
-  function restoreBuyButtonHtml(btn) {
+  function clearConvertedLabelOnEl(el) {
+    if (!el) return;
+    el.removeAttribute(CONVERTED_LABEL_ATTR);
+    el.style.removeProperty("--clashvalue-btn-font-size");
+    el.style.removeProperty("--clashvalue-btn-line-height");
+  }
+
+  function clearConvertedBuyButtonLabel(btn) {
     if (!btn) return;
-    const saved = btn.getAttribute(BUY_HTML_ATTR);
-    if (saved != null) {
-      btn.innerHTML = saved;
-      btn.removeAttribute(BUY_HTML_ATTR);
+    if (btn.hasAttribute(CONVERTED_LABEL_ATTR)) clearConvertedLabelOnEl(btn);
+    btn.querySelectorAll(`[${CONVERTED_LABEL_ATTR}]`).forEach(clearConvertedLabelOnEl);
+  }
+
+  function applyConvertedBuyButtonLabel(btn, nextText) {
+    const labelSpan = buyButtonLabelSpan(btn);
+    if (!labelSpan) return;
+    if (!labelSpan.hasAttribute(CONVERTED_LABEL_ATTR)) {
+      const cs = getComputedStyle(labelSpan);
+      if (cs.fontSize && cs.fontSize !== "0px") {
+        labelSpan.style.setProperty("--clashvalue-btn-font-size", cs.fontSize);
+      }
+      if (cs.lineHeight && cs.lineHeight !== "0px") {
+        labelSpan.style.setProperty("--clashvalue-btn-line-height", cs.lineHeight);
+      }
     }
-  }
-
-  function buyButtonDomFlattened(btn) {
-    if (!btn?.getAttribute(BUY_HTML_ATTR)) return false;
-    if (!btn.children.length) return true;
-    return (
-      !btn.querySelector("span") && !btn.querySelector('[class*="ContentWrapper"]')
-    );
-  }
-
-  function ensureBuyButtonStructure(btn) {
-    const saved = btn.getAttribute(BUY_HTML_ATTR);
-    if (!saved || !buyButtonDomFlattened(btn)) return;
-    btn.innerHTML = saved;
+    if (labelSpan.getAttribute(CONVERTED_LABEL_ATTR) !== nextText) {
+      labelSpan.setAttribute(CONVERTED_LABEL_ATTR, nextText);
+    }
   }
 
   function buyButtonLabelSpan(btn) {
@@ -699,8 +701,8 @@ export function initClashValue() {
     return null;
   }
 
-  function convertedBuyButtonLabel(savedHtml, converted) {
-    const plain = savedHtml.replace(/<[^>]+>/g, " ").replace(/\u00a0/g, " ");
+  function convertedBuyButtonLabel(sourceText, converted) {
+    const plain = String(sourceText || "").replace(/\u00a0/g, " ");
     const m = plain.match(/\b(buy|purchase)\b/i);
     const prefix = m
       ? `${m[0][0].toUpperCase()}${m[0].slice(1).toLowerCase()} `
@@ -727,12 +729,12 @@ export function initClashValue() {
       if (!btn) continue;
       seen.add(btn);
       if (offer.price == null || offer.isFree) {
-        restoreBuyButtonHtml(btn);
+        clearConvertedBuyButtonLabel(btn);
         setInstantTooltip(btn, "");
         continue;
       }
       if (!conversionEnabled()) {
-        restoreBuyButtonHtml(btn);
+        clearConvertedBuyButtonLabel(btn);
         const convertedHint = formattedConvertedAmount(offer.price);
         if (convertedHint && convertedHint !== "…") {
           setInstantTooltip(
@@ -746,25 +748,15 @@ export function initClashValue() {
       }
       const converted = formatMoneyPrice(offer.price, offer.currency);
       if (!converted || converted === "…") continue;
-      if (!btn.hasAttribute(BUY_HTML_ATTR)) {
-        btn.setAttribute(BUY_HTML_ATTR, btn.innerHTML);
-      }
-      const savedHtml = btn.getAttribute(BUY_HTML_ATTR) || "";
-      const nextText = convertedBuyButtonLabel(savedHtml, converted);
-      ensureBuyButtonStructure(btn);
-      const labelSpan = buyButtonLabelSpan(btn);
-      if (labelSpan) {
-        if ((labelSpan.textContent || "").trim() !== nextText) {
-          labelSpan.textContent = nextText;
-        }
-      }
+      const nextText = convertedBuyButtonLabel(btn.textContent || "", converted);
+      applyConvertedBuyButtonLabel(btn, nextText);
       setInstantTooltip(btn, `${getEffectiveStoreCode()} ${offer.price} → ${converted}`);
     }
-    document
-      .querySelectorAll(`button[${BUY_HTML_ATTR}]`)
-      .forEach((btn) => {
-        if (!seen.has(btn) && !conversionEnabled()) restoreBuyButtonHtml(btn);
-      });
+    if (!conversionEnabled()) {
+      document
+        .querySelectorAll(`[${CONVERTED_LABEL_ATTR}]`)
+        .forEach(clearConvertedLabelOnEl);
+    }
   }
 
   function normalizeItemName(name) {
@@ -1110,6 +1102,18 @@ export function initClashValue() {
     style.textContent = `
       [data-offer-id] {
         position: relative;
+      }
+      [${CONVERTED_LABEL_ATTR}] {
+        font-size: 0 !important;
+        line-height: 0 !important;
+      }
+      [${CONVERTED_LABEL_ATTR}] > * {
+        display: none !important;
+      }
+      [${CONVERTED_LABEL_ATTR}]::after {
+        content: attr(${CONVERTED_LABEL_ATTR});
+        font-size: var(--clashvalue-btn-font-size, 14px);
+        line-height: var(--clashvalue-btn-line-height, normal);
       }
       [data-offer-id] > a > :first-child,
       [data-testid="chain-offer-carousel"] [class*="CardContent"] {
@@ -1583,12 +1587,7 @@ export function initClashValue() {
         box-shadow: rgb(77, 77, 77) 0 2px 0 0 inset;
       }
       ${MODAL_ROOTS} .clashvalue-settings__row--currency {
-        padding: 12px 0 8px;
-        border-bottom: none;
-      }
-      ${MODAL_ROOTS} .clashvalue-settings__currency-note-row {
-        display: block;
-        padding: 0 0 12px;
+        padding: 12px 0;
         border-bottom: 1px solid rgba(0, 0, 0, 0.08);
       }
       ${MODAL_ROOTS} .clashvalue-settings__currency-grid {
@@ -1622,12 +1621,6 @@ export function initClashValue() {
       }
       ${MODAL_ROOTS} .clashvalue-settings__currency-grid select:disabled {
         opacity: 0.55;
-      }
-      ${MODAL_ROOTS} .clashvalue-settings__currency-note {
-        margin: 0;
-        font-size: 11px;
-        line-height: 1.35;
-        color: rgb(110, 95, 75);
       }
       ${MODAL_ROOTS} .clashvalue-settings__details {
         margin: 0 16px 8px;
@@ -1941,11 +1934,6 @@ export function initClashValue() {
       </div>
     `;
     listEl.appendChild(row);
-
-    const noteRow = document.createElement("li");
-    noteRow.className = "clashvalue-settings__currency-note-row";
-    noteRow.innerHTML = `<p class="clashvalue-settings__currency-note">${escapeHtml(CURRENCY_CONVERSION_BUY_NOTE)}</p>`;
-    listEl.appendChild(noteRow);
   }
 
   function renderSettingsItemList(listEl) {
@@ -2076,7 +2064,7 @@ export function initClashValue() {
     } else if (on) {
       setInstantTooltip(
         toggle,
-        `Conversion on (${store} → ${target}). Click to use store prices for buying.`
+        `Conversion on (${store} → ${target}).`
       );
     } else {
       setInstantTooltip(
@@ -2277,12 +2265,12 @@ export function initClashValue() {
       isFree: !!(offer.isFree || offer.price === 0),
       baseline: baseline
         ? {
-            title: baseline.title,
-            gems: baseline.gems,
-            price: baseline.price,
-            currency: baseline.currency,
-            rate: baseline.rate
-          }
+          title: baseline.title,
+          gems: baseline.gems,
+          price: baseline.price,
+          currency: baseline.currency,
+          rate: baseline.rate
+        }
         : null,
       lines: val.lines,
       unknown: val.unknown,
