@@ -1,6 +1,6 @@
 {
   "name": "clashvalue",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Show each Supercell Store offer's gem-equivalent value vs the best gem pack on your account (Chest or Storage of Gems).",
   "type": "module",
