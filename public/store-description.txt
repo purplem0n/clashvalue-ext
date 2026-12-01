@@ -1,0 +1,30 @@
+See the real value of every Clash of Clans offer on the Supercell Store at a glance.
+
+ClashValue adds a clean value badge to every bundle on store.supercell.com/clashofclans, showing each offer's gem-equivalent multiplier compared to the best gem pack available on your account (Chest of Gems or Storage of Gems). Stop guessing whether a "3x Value!" deal is actually worth it—know before you buy.
+
+KEY FEATURES
+
+• Instant Value Badges
+Every offer card displays its calculated value multiplier based on real in-game Trader gem prices, benchmarked directly against your account's best gem pack rate.
+
+• Full Item-by-Item Breakdown
+Click any ClashValue badge to open a detailed breakdown of every item in the bundle—including Ores (Shiny, Glowy, Starry), Books, Potions, Runes, Shovels, Wall Rings, and Resources—along with total gem value and baseline comparison.
+
+• Customizable Item Filters
+Not every item is worth money to every player. Open the built-in settings bar to toggle which items count toward an offer's value. Farmable Home Village resources, Home Village runes, Wall Rings, Hero Potions, and Power Potions are excluded by default so offers aren't artificially inflated, and you can customize the list anytime.
+
+• Live Currency Converter
+Shopping in a different store currency? Enable the built-in currency conversion toggle to view offer prices in your preferred currency using live ECB-backed exchange rates.
+
+• Lightweight & Private
+- Runs only on the Clash of Clans Supercell Store (store.supercell.com).
+- No account connection, no tracking, and no personal data collected.
+- All preferences are saved locally in your browser.
+
+HOW TO USE
+1. Install ClashValue.
+2. Visit the official Clash of Clans Supercell Store (https://store.supercell.com/clashofclans).
+3. View value badges directly on offer cards, click any badge for the full breakdown, or use the settings bar to customize item valuations and currency conversion.
+
+DISCLAIMER
+ClashValue is an unofficial, fan-made extension and is not affiliated with, endorsed, sponsored, or specifically approved by Supercell. Supercell and Clash of Clans are trademarks of Supercell Oy.

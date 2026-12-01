@@ -1,0 +1,1 @@
+ClashValue calculates and displays the gem-equivalent value of Clash of Clans bundle offers directly on the official Supercell Store (store.supercell.com/clashofclans), allowing players to compare each offer against their account's best gem pack rate and optionally view prices in their preferred currency.

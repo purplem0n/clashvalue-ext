@@ -13,11 +13,13 @@
     "build:edge": "wxt build -b edge",
     "build:safari": "wxt build -b safari",
     "build:opera": "wxt build -b opera",
+    "build:all": "bun run build && bun run build:firefox && bun run build:edge && bun run build:safari && bun run build:opera",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "zip:edge": "wxt zip -b edge",
     "zip:safari": "wxt zip -b safari",
     "zip:opera": "wxt zip -b opera",
+    "zip:all": "bun run zip && bun run zip:firefox && bun run zip:edge && bun run zip:safari && bun run zip:opera",
     "compile": "tsc --noEmit",
     "postinstall": "wxt prepare"
   },
