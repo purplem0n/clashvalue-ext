@@ -4,6 +4,7 @@ import {
   GEM_PRICE_KEY_BY_LOWER,
   GEM_PRICES,
   STORAGE_KEY,
+  normalizeItemName,
   type ItemKey,
 } from "./constants";
 import type { CurrencySettings } from "./types";
@@ -47,7 +48,7 @@ export function resolveItemKey(itemName: string | null | undefined): ItemKey | n
   if (!itemName) return null;
   const key = itemName.trim();
   if (isValidItemKey(key)) return key;
-  return GEM_PRICE_KEY_BY_LOWER.get(key.toLowerCase()) ?? null;
+  return GEM_PRICE_KEY_BY_LOWER.get(normalizeItemName(key)) ?? null;
 }
 
 export function isItemKeyDisabled(key: ItemKey): boolean {

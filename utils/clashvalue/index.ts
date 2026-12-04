@@ -18,7 +18,11 @@ import {
   initBadgeInteraction,
   syncStorePriceLabels,
 } from "./ui-badges";
-import { configureModalActions, ensureSettingsButton } from "./ui-modals";
+import {
+  configureModalActions,
+  ensureSettingsButton,
+  updateConversionToggle,
+} from "./ui-modals";
 import { findBaseline } from "./valuation";
 
 let initialized = false;
@@ -56,6 +60,7 @@ async function run(): Promise<void> {
     const offers = containers.map(parseOffer);
     const chainOffers = chainCards.map(parseChainOffer);
     refreshDetectedStoreSymbol(offers, chainOffers);
+    updateConversionToggle();
     await ensureExchangeRates(getEffectiveStoreCode());
 
     const baseline = findBaseline(offers);

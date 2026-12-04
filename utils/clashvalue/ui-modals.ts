@@ -182,7 +182,7 @@ export function openModal(detail: BadgeDetail | null | undefined): void {
   let showManualNote = false;
   for (const line of detail.lines || []) {
     const itemKey = resolveItemKey(line.name);
-    if (itemKey && NOT_IN_TRADER_KEYS.has(itemKey)) showManualNote = true;
+    if (itemKey === "Book of Everything") showManualNote = true;
     const li = document.createElement("li");
     li.className = line.excluded
       ? "clashvalue-modal__row clashvalue-modal__row--excluded"
@@ -336,13 +336,13 @@ function setCurrencyPreference(
 
 function setConversionSuppressed(suppressed: boolean): void {
   setConversionSuppressedState(suppressed);
-  if (suppressed) {
-    location.reload();
-    return;
-  }
   updateConversionToggle();
   const settingsRoot = document.getElementById(SETTINGS_MODAL_ROOT_ID);
   if (settingsRoot) updateSettingsCurrencyRows(settingsRoot);
+  if (suppressed) {
+    actions.run();
+    return;
+  }
   ensureExchangeRates(getEffectiveStoreCode()).then(() => actions.run());
 }
 

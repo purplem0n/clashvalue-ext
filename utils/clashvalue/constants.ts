@@ -17,6 +17,7 @@ export const GEM_PRICES = {
   "Hero Potion": { quantity: 1, gem_price: 150 },
   "Pet Potion": { quantity: 1, gem_price: 120 },
   "Clock Tower Potion": { quantity: 1, gem_price: 75 },
+  "Super Potion": { quantity: 1, gem_price: 300 },
   "Wall Ring": { quantity: 5, gem_price: 175 },
   Gold: { quantity: 33000000, gem_price: 1000 },
   Elixir: { quantity: 33000000, gem_price: 1000 },
@@ -30,13 +31,20 @@ export const GEM_PRICES = {
   "Builder Gold": { quantity: 6500000, gem_price: 1000 },
   "Builder Elixir": { quantity: 6500000, gem_price: 1000 },
   "Builder Star Jar": { quantity: 1, gem_price: 100 },
+  Gems: { quantity: 1, gem_price: 1 },
+  "B.O.T.O's Shack": { quantity: 1, gem_price: 1000 },
+  "Builder's Hut": { quantity: 1, gem_price: 1666 },
 } as const satisfies Record<string, GemPriceEntry>;
 
 export type ItemKey = keyof typeof GEM_PRICES;
 
+export function normalizeItemName(name: string): string {
+  return name.trim().replace(/[\u2018\u2019]/g, "'").toLowerCase();
+}
+
 /** Precomputed O(1) lowercase lookup map for item keys */
 export const GEM_PRICE_KEY_BY_LOWER: ReadonlyMap<string, ItemKey> = new Map(
-  (Object.keys(GEM_PRICES) as ItemKey[]).map((k) => [k.toLowerCase(), k])
+  (Object.keys(GEM_PRICES) as ItemKey[]).map((k) => [normalizeItemName(k), k])
 );
 
 export const BADGE_CLASS = "clashvalue-gem-badge";
@@ -75,6 +83,9 @@ export const RATES_CACHE_MS = 12 * 60 * 60 * 1000;
 /** Web-store items with no in-game Trader listing — gem value set manually */
 export const NOT_IN_TRADER_KEYS: ReadonlySet<string> = new Set([
   "Book of Everything",
+  "Gems",
+  "B.O.T.O's Shack",
+  "Builder's Hut",
 ]);
 
 export const MANUAL_TRADER_NOTE =
@@ -100,8 +111,10 @@ export const RESOURCE_ITEM_KEYS: ReadonlySet<ItemKey> = new Set([
 export const DEFAULT_DISABLED_ITEM_KEYS: ReadonlySet<ItemKey> = new Set([
   ...RESOURCE_ITEM_KEYS,
   "Wall Ring",
+  "Shovel of Obstacles",
   "Hero Potion",
   "Power Potion",
+  "Super Potion",
 ]);
 
 export const TOOLTIP_ATTR = "data-clashvalue-tooltip";
