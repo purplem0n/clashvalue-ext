@@ -118,6 +118,28 @@ export function parseOfferItems(container: Element): OfferItem[] {
     if (!name) return;
     items.push({ name, qty: parseItemQty(btn, name) });
   });
+  if (items.length === 0) {
+    container
+      .querySelectorAll<HTMLElement>('[class*="SingleItemCard"]')
+      .forEach((card) => {
+        const name =
+          card.querySelector("h3")?.textContent?.trim() ||
+          card
+            .querySelector('[class*="ProductImage"] img[alt]')
+            ?.getAttribute("alt")
+            ?.trim() ||
+          [...card.querySelectorAll("img[alt]")]
+            .find((img) => {
+              if (img.closest('[class*="Flare"]')) return false;
+              const alt = img.getAttribute("alt")?.trim() || "";
+              return Boolean(alt) && !/^product flare$/i.test(alt);
+            })
+            ?.getAttribute("alt")
+            ?.trim();
+        if (!name) return;
+        items.push({ name, qty: parseItemQty(card, name) });
+      });
+  }
   return items;
 }
 
@@ -139,11 +161,9 @@ export function parseOffer(container: HTMLElement): Offer {
   const locked = resolveStoreCheckoutPrice(container, priceParsed);
   const price = locked.amount;
   const currency = locked.currency;
-  const items = parseOfferItems(container);
-  let gemGems: number | null = null;
-  if (isGemPackTitle(title)) {
-    gemGems = parseGemPackGems(container);
-  }
+  const isGemPack = isGemPackTitle(title);
+  const items = isGemPack ? [] : parseOfferItems(container);
+  const gemGems = isGemPack ? parseGemPackGems(container) : null;
   return { title, price, currency, items, gemGems, el: container };
 }
 
