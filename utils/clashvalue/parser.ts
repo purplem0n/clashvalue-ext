@@ -91,7 +91,9 @@ export function isGemPackTitle(title: string | null | undefined): boolean {
 }
 
 function parseItemQty(btn: HTMLElement, name: string): number | null {
-  const fromSpan = btn.querySelector('span[class*="Title_b12f4"]');
+  const fromSpan =
+    btn.querySelector('[class*="Footer"] span[class*="_Title_"]') ||
+    btn.querySelector('span[class*="_Title_"]');
   let qty = parseAmount(fromSpan?.textContent);
   if (qty != null) return qty;
   const lines = (btn.innerText || "")
@@ -120,6 +122,21 @@ export function parseOfferItems(container: Element): OfferItem[] {
   });
   if (items.length === 0) {
     container
+      .querySelectorAll<HTMLElement>('[class*="SubItemCard"]')
+      .forEach((card) => {
+        const name =
+          card.querySelector("h3")?.textContent?.trim() ||
+          card
+            .querySelector('[class*="ProductImage"] img[alt]')
+            ?.getAttribute("alt")
+            ?.trim() ||
+          card.querySelector("img[alt]")?.getAttribute("alt")?.trim();
+        if (!name) return;
+        items.push({ name, qty: parseItemQty(card, name) });
+      });
+  }
+  if (items.length === 0) {
+    container
       .querySelectorAll<HTMLElement>('[class*="SingleItemCard"]')
       .forEach((card) => {
         const name =
@@ -144,10 +161,13 @@ export function parseOfferItems(container: Element): OfferItem[] {
 }
 
 function parseGemPackGems(container: Element): number | null {
-  const qtyEl = container.querySelector(
-    '[class*="SingleItemCard"] span[class*="Title_b12f4"]'
-  );
-  return parseAmount(qtyEl?.textContent);
+  const card = container.querySelector<HTMLElement>('[class*="SingleItemCard"]');
+  if (!card) return null;
+  const qtyEl =
+    card.querySelector('[class*="Footer"] span[class*="_Title_"]') ||
+    card.querySelector('span[class*="_Title_"]') ||
+    card.querySelector('[class*="Footer"]');
+  return parseAmount(qtyEl?.textContent) ?? parseItemQty(card, "");
 }
 
 export function parseOffer(container: HTMLElement): Offer {
